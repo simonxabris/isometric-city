@@ -360,6 +360,20 @@ export default function HomePage() {
     window.history.replaceState({}, '', '/');
   };
 
+  const handleContinueGame = () => {
+    setIsMultiplayer(false);
+    setPendingRoomCode(null);
+    setStartFreshGame(false);
+    setShowGame(true);
+  };
+
+  const handleStartNewGame = () => {
+    setIsMultiplayer(false);
+    setPendingRoomCode(null);
+    setStartFreshGame(true);
+    setShowGame(true);
+  };
+
   // Load a saved city
   const loadSavedCity = (city: SavedCityMeta) => {
     // If it's a multiplayer city, navigate to the room
@@ -487,12 +501,29 @@ export default function HomePage() {
           
           {/* Buttons - more compact */}
           <div className="flex flex-col gap-2 sm:gap-3 w-full max-w-xs flex-shrink-0">
-            <Button 
-              onClick={() => setShowGame(true)}
-              className="w-full py-4 sm:py-6 text-lg sm:text-xl font-light tracking-wide bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-none transition-all duration-300"
-            >
-              {hasSaved ? 'Continue' : 'New Game'}
-            </Button>
+            {hasSaved ? (
+              <>
+                <Button 
+                  onClick={handleContinueGame}
+                  className="w-full py-4 sm:py-6 text-lg sm:text-xl font-light tracking-wide bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-none transition-all duration-300"
+                >
+                  Continue
+                </Button>
+                <Button
+                  onClick={handleStartNewGame}
+                  className="w-full py-4 sm:py-6 text-lg sm:text-xl font-light tracking-wide bg-white/5 hover:bg-white/15 text-white border border-white/15 rounded-none transition-all duration-300"
+                >
+                  Start New Game
+                </Button>
+              </>
+            ) : (
+              <Button 
+                onClick={handleStartNewGame}
+                className="w-full py-4 sm:py-6 text-lg sm:text-xl font-light tracking-wide bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-none transition-all duration-300"
+              >
+                New Game
+              </Button>
+            )}
             
             <Button 
               onClick={() => setShowCoopModal(true)}
@@ -586,12 +617,29 @@ export default function HomePage() {
               IsoCity
             </h1>
             <div className="flex flex-col gap-3">
-              <Button 
-                onClick={() => setShowGame(true)}
-                className="w-64 py-8 text-2xl font-light tracking-wide bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-none transition-all duration-300"
-              >
-                {hasSaved ? 'Continue' : 'New Game'}
-              </Button>
+              {hasSaved ? (
+                <>
+                  <Button 
+                    onClick={handleContinueGame}
+                    className="w-64 py-8 text-2xl font-light tracking-wide bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-none transition-all duration-300"
+                  >
+                    Continue
+                  </Button>
+                  <Button
+                    onClick={handleStartNewGame}
+                    className="w-64 py-8 text-2xl font-light tracking-wide bg-white/5 hover:bg-white/15 text-white border border-white/15 rounded-none transition-all duration-300"
+                  >
+                    Start New Game
+                  </Button>
+                </>
+              ) : (
+                <Button 
+                  onClick={handleStartNewGame}
+                  className="w-64 py-8 text-2xl font-light tracking-wide bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-none transition-all duration-300"
+                >
+                  New Game
+                </Button>
+              )}
               <Button 
                 onClick={() => setShowCoopModal(true)}
                 variant="outline"

@@ -1,14 +1,17 @@
 // Supabase Realtime multiplayer provider with database-backed state persistence
-
+ 
 import { createClient, RealtimeChannel } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   GameAction,
   GameActionInput,
   Player,
-  generatePlayerId,
-  generatePlayerColor,
-  generatePlayerName,
-} from './types';
+
+   generatePlayerId,
+   generatePlayerColor,
+   generatePlayerName,
+ } from './types';
+
 import {
   createGameRoom,
   loadGameRoom,
@@ -21,7 +24,9 @@ import { msg } from 'gt-next';
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
 
-const supabase = createClient(supabaseUrl, supabaseKey);
+export function createSupabaseClient(): SupabaseClient {
+  return createClient(supabaseUrl, supabaseKey);
+}
 
 // Throttle state saves to avoid excessive database writes
 const STATE_SAVE_INTERVAL = 3000; // Save state every 3 seconds max
@@ -44,6 +49,7 @@ export class MultiplayerProvider {
   public readonly isCreator: boolean; // Whether this player created the room
 
   private channel: RealtimeChannel;
+  private supabase: SupabaseClient;
   private player: Player;
   private options: MultiplayerProviderOptions;
   private players: Map<string, Player> = new Map();
@@ -62,8 +68,10 @@ export class MultiplayerProvider {
     this.peerId = generatePlayerId();
     this.gameState = options.initialGameState || null;
     this.isCreator = !!options.initialGameState;
-
+    this.supabase = createSupabaseClient();
+ 
     // Create player info
+
     this.player = {
       id: this.peerId,
       name: options.playerName || generatePlayerName(),
@@ -76,7 +84,7 @@ export class MultiplayerProvider {
     this.players.set(this.peerId, this.player);
 
     // Create Supabase Realtime channel
-    this.channel = supabase.channel(`room-${options.roomCode}`, {
+    this.channel = this.supabase.channel(`room-${options.roomCode}`, {
       config: {
         presence: { key: this.peerId },
         broadcast: { self: false }, // Don't receive our own broadcasts
@@ -296,7 +304,7 @@ export class MultiplayerProvider {
     }
     
     this.channel.unsubscribe();
-    supabase.removeChannel(this.channel);
+    this.supabase.removeChannel(this.channel);
   }
 }
 

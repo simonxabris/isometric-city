@@ -39,7 +39,9 @@ import { GameState } from '@/types/game';
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
 
-const supabase = createClient(supabaseUrl, supabaseKey);
+export function createSupabaseClient() {
+  return createClient(supabaseUrl, supabaseKey);
+}
 
 export interface GameRoomRow {
   room_code: string;
@@ -59,6 +61,7 @@ export async function createGameRoom(
   gameState: GameState
 ): Promise<boolean> {
   try {
+    const supabase = createSupabaseClient();
     const compressed = compressToEncodedURIComponent(JSON.stringify(gameState));
     
     const { error } = await supabase
@@ -89,6 +92,7 @@ export async function loadGameRoom(
   roomCode: string
 ): Promise<{ gameState: GameState; cityName: string } | null> {
   try {
+    const supabase = createSupabaseClient();
     const { data, error } = await supabase
       .from('game_rooms')
       .select('game_state, city_name')
@@ -122,6 +126,7 @@ export async function updateGameRoom(
   gameState: GameState
 ): Promise<boolean> {
   try {
+    const supabase = createSupabaseClient();
     const compressed = compressToEncodedURIComponent(JSON.stringify(gameState));
     
     const { error } = await supabase
@@ -146,6 +151,7 @@ export async function updateGameRoom(
  */
 export async function roomExists(roomCode: string): Promise<boolean> {
   try {
+    const supabase = createSupabaseClient();
     const { data, error } = await supabase
       .from('game_rooms')
       .select('room_code')
@@ -166,6 +172,7 @@ export async function updatePlayerCount(
   count: number
 ): Promise<void> {
   try {
+    const supabase = createSupabaseClient();
     await supabase
       .from('game_rooms')
       .update({ player_count: count })
